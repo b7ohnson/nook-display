@@ -5,6 +5,7 @@ import { useWeather } from '../hooks/useWeather'
 import { useToday } from '../hooks/useToday'
 import { eventDates } from '../hooks/useGoogleCalendar'
 import { familyMembers } from '../data/mockData'
+import { noteFor } from '../data/motivationNotes'
 import { WeatherIcon } from './Icons'
 
 // The masthead name is a setting (Settings > Daily brief), not hard-coded,
@@ -12,8 +13,8 @@ import { WeatherIcon } from './Icons'
 export const DEFAULT_TITLE = 'The NooK Daily'
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner']
-const MAX_EVENTS = 8
-const MAX_CHORES = 5
+const MAX_EVENTS = 7
+const MAX_CHORES = 4
 
 function fmtTime(t) {
   if (!t) return 'All day'
@@ -191,6 +192,15 @@ export default function DailyBrief({ events = [], title, onClose, autoCloseMs })
           })}
         </section>
       </div>
+
+      <aside className="brief-notes" aria-label="Notes for today">
+        {familyMembers.map(m => (
+          <div key={m.id} className="brief-note">
+            <div className="brief-note__who">A note for {m.name}</div>
+            <p className="brief-note__text">{noteFor(m.id, today)}</p>
+          </div>
+        ))}
+      </aside>
 
       <div className="brief-hint">Tap anywhere to close</div>
     </div>

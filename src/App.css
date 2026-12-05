@@ -5829,6 +5829,31 @@ button:where(.media-dock__item) { background: none; }
 .brief-empty { margin: 0; font-size: 1.3rem; font-style: italic; color: var(--ink-3); }
 .brief-more { font-size: 1.1rem; font-style: italic; color: var(--ink-2); }
 
+.brief-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  margin-top: 1.6vh;
+  border-top: 3px double var(--ink);
+  padding-top: 1.4vh;
+}
+.brief-note { min-width: 0; padding: 0 2vw; text-align: center; }
+.brief-note + .brief-note { border-left: 1px solid var(--ink); }
+.brief-note__who {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.brief-note__text {
+  margin: 4px 0 0;
+  font-family: var(--brief-serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
 .brief-hint {
   margin-top: 1.2vh;
   padding-top: 8px;
