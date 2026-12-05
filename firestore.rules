@@ -109,5 +109,19 @@ service cloud.firestore {
     match /gameContent/{document=**} {
       allow read, write: if isFamily();
     }
+
+    // Gallery photo bytes, one document per photo, keyed by the id of its
+    // entry in skylight/gallery. They moved here from Firebase Storage, which
+    // needs the paid plan. A document is capped at 1 MiB; the companion
+    // shrinks each photo to under 900 KB before writing. Photos are never
+    // edited in place, so there is no update rule.
+    match /galleryPhotos/{photoId} {
+      allow read, delete: if isFamily();
+      allow create: if isFamily()
+                    && request.resource.data.keys().hasOnly(['image', 'uploadedAt'])
+                    && request.resource.data.image is bytes
+                    && request.resource.data.image.size() <= 1000000
+                    && request.resource.data.uploadedAt is int;
+    }
   }
 }
