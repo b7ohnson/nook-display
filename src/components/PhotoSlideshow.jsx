@@ -61,6 +61,14 @@ function usePhotoProbe(photos, cur) {
   return { status, allFailed }
 }
 
+function nextUntried(photos, status, from) {
+  for (let i = 1; i <= photos.length; i++) {
+    const j = (from + i) % photos.length
+    if (!status[photos[j].url]) return j
+  }
+  return -1
+}
+
 function nextOk(photos, status, from) {
   for (let i = 1; i <= photos.length; i++) {
     const j = (from + i) % photos.length
@@ -70,7 +78,7 @@ function nextOk(photos, status, from) {
 }
 
 export default function PhotoSlideshow() {
-  const { photos, loading } = useGallery()
+  const { photos, loading, error } = useGallery()
   const [cur, setCur]       = useState(0)
   const [prev, setPrev]     = useState(null)
   const [fading, setFading] = useState(false)
@@ -94,12 +102,17 @@ export default function PhotoSlideshow() {
     return () => clearTimeout(t)
   }, [])
 
-  // If the current photo turns out to be broken, move to one that works.
+  // If the current photo turns out to be broken, move to one that works, or
+  // failing that to one not tried yet. When every photo has failed, stay put:
+  // stepping on regardless re-ran this effect on every render and spun the
+  // Pi's CPU until the 5-minute retry.
   const curUrl = photos[cur % (photos.length || 1)]?.url
   useEffect(() => {
     if (!curUrl || status[curUrl] !== 'failed') return
-    const j = nextOk(photos, status, cur % photos.length)
-    setCur(j === -1 ? (cur + 1) % photos.length : j)
+    const from = cur % photos.length
+    let j = nextOk(photos, status, from)
+    if (j === -1) j = nextUntried(photos, status, from)
+    if (j !== -1 && j !== from) setCur(j)
   }, [curUrl, status, photos, cur])
 
   useEffect(() => {
@@ -131,7 +144,13 @@ export default function PhotoSlideshow() {
         <div className="slideshow-content">
           <div className="slideshow-time">{time}</div>
           <div className="slideshow-date">{date}</div>
-          {!loading && photos.length === 0 && (
+          {!loading && error === 'permission-denied' && (
+            <div className="slideshow-caption">This account can't see the family photos</div>
+          )}
+          {!loading && error && error !== 'permission-denied' && (
+            <div className="slideshow-caption">Photos can't be loaded right now</div>
+          )}
+          {!loading && !error && photos.length === 0 && (
             <div className="slideshow-caption">Add photos in the NooK companion app</div>
           )}
           {allFailed && (
@@ -168,7 +187,8 @@ export default function PhotoSlideshow() {
       <div className="slideshow-content">
         <div className="slideshow-time">{time}</div>
         <div className="slideshow-date">{date}</div>
-        {photo.name && <div className="slideshow-caption">{photo.name}</div>}
+        {/* The companion saves the caption as `label`; `name` is the older field. */}
+        {(photo.label || photo.name) && <div className="slideshow-caption">{photo.label || photo.name}</div>}
       </div>
 
       <div className="slideshow-hint">Touch anywhere to continue</div>
