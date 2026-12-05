@@ -8,6 +8,8 @@ const DEFAULTS = {
   textSize:  'default', // 'small' | 'default' | 'large' | 'xl'
   fontStyle: 'system',  // 'system' | 'serif'
   accent:    'blue',    // 'blue' | 'amber' | 'green' | 'slate'
+  briefEnabled: true,   // daily brief overlay
+  briefTime:    '10:00', // local HH:MM it appears
 }
 
 const TEXT_PX = { small: 14, default: 16, large: 18, xl: 20 }

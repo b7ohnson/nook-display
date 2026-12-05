@@ -9,6 +9,7 @@ import GroceryList from './components/GroceryList'
 import EventModal from './components/EventModal'
 import { IconHome, IconTv, IconUtensils, IconSun, IconMoon, IconGamepad, IconSettings, IconMusic } from './components/Icons'
 import PhotoSlideshow from './components/PhotoSlideshow'
+import DailyBrief from './components/DailyBrief'
 import LoginPage from './components/LoginPage'
 import RemindersPanel from './components/RemindersPanel'
 import ToastNotifications from './components/ToastNotifications'
@@ -19,6 +20,7 @@ import { useNotifications, notify } from './hooks/useNotifications'
 import { useConfirmTap } from './hooks/useConfirmTap'
 import { useToday } from './hooks/useToday'
 import { useSettings } from './hooks/useSettings'
+import { useDailyBrief } from './hooks/useDailyBrief'
 import SettingsPanel from './components/SettingsPanel'
 import SpotifyBar from './components/SpotifyBar'
 import { SpotifyProvider } from './hooks/SpotifyContext'
@@ -39,6 +41,8 @@ const IDLE_MS  = 2 * 60 * 1000
 // long while rather than forever so an abandoned screen still gets covered.
 const IDLE_BUSY_MS = 2 * 60 * 60 * 1000
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
+// The morning brief stays up this long unless someone taps it away.
+const BRIEF_MS = 30 * 60 * 1000
 
 // Shown while a tab's chunk loads. Reuses the existing auth spinner so a tab
 // switch looks the same as the rest of the app rather than flashing bare text.
@@ -163,6 +167,9 @@ function SignedInApp({ user, logOut, dark, toggleDark }) {
   const { settings, update: updateSetting } = useSettings()
   const [showSettings, setShowSettings] = useState(false)
   const closeSettings = useCallback(() => setShowSettings(false), [])
+  const brief = useDailyBrief({ enabled: settings.briefEnabled !== false, time: settings.briefTime })
+  const { show: showBrief } = brief
+  const showBriefNow = useCallback(() => { setShowSettings(false); showBrief() }, [showBrief])
   const [isIdle, setIsIdle]             = useState(false)
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [page, setPage]                 = useState('home')
@@ -254,6 +261,7 @@ function SignedInApp({ user, logOut, dark, toggleDark }) {
     <div className="app">
       <h1 className="sr-only">NooK Family Display</h1>
       {isIdle && <PhotoSlideshow />}
+      {brief.open && <DailyBrief events={events} onClose={brief.close} autoCloseMs={BRIEF_MS} />}
       <ToastNotifications toasts={toasts} dismiss={dismiss} />
 
       <header className="app-header">
@@ -357,6 +365,7 @@ function SignedInApp({ user, logOut, dark, toggleDark }) {
         onClose={closeSettings}
         settings={settings}
         onUpdate={updateSetting}
+        onShowBrief={showBriefNow}
       />
 
       {modal && (
