@@ -7,6 +7,10 @@ import { eventDates } from '../hooks/useGoogleCalendar'
 import { familyMembers } from '../data/mockData'
 import { WeatherIcon } from './Icons'
 
+// The masthead name is a setting (Settings > Daily brief), not hard-coded,
+// so a family can use their own without it landing in this public repo.
+export const DEFAULT_TITLE = 'The NooK Daily'
+
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner']
 const MAX_EVENTS = 8
 const MAX_CHORES = 5
@@ -33,7 +37,7 @@ function greeting() {
  * Data comes from the same hooks the rest of the display uses; nothing new is
  * stored. Calendar events are passed in from App, which already holds them.
  */
-export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
+export default function DailyBrief({ events = [], title, onClose, autoCloseMs }) {
   const today = useToday()
   const { meals } = useMeals()
   const { tasks } = useTasks()
@@ -63,6 +67,21 @@ export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
     }),
   [events, today])
 
+  const timed   = todayEvents.filter(e => e.time)
+  const untimed = todayEvents.filter(e => !e.time)
+
+  // The front-page headline is the day's first timed event; failing that, the
+  // all-day pile; failing that, a quiet day.
+  const headline = timed.length
+    ? `${timed[0].title} at ${fmtTime(timed[0].time)}`
+    : untimed.length
+      ? (untimed.length === 1 ? untimed[0].title : `${untimed.length} items on today's calendar`)
+      : 'A clear day on the calendar'
+  const deck = [
+    timed.length   ? `${timed.length} scheduled ${timed.length === 1 ? 'event' : 'events'}` : null,
+    untimed.length ? `${untimed.length} all-day ${untimed.length === 1 ? 'item' : 'items'}` : null,
+  ].filter(Boolean).join(' · ') || 'Nothing scheduled. Make the most of it.'
+
   const shownEvents = todayEvents.slice(0, MAX_EVENTS)
   const moreEvents  = todayEvents.length - shownEvents.length
 
@@ -70,7 +89,7 @@ export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
 
   const [y, mo, d] = today.split('-').map(Number)
   const dateLabel = new Date(y, mo - 1, d).toLocaleDateString('en-US', {
-    weekday: 'long', month: 'long', day: 'numeric',
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
   })
 
   return (
@@ -81,26 +100,37 @@ export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
       aria-label="Today's brief"
       onClick={onClose}
     >
-      <header className="brief-head">
-        <div>
-          <div className="brief-greeting">{greeting()}</div>
-          <div className="brief-date">{dateLabel}</div>
+      <header className="brief-mast">
+        <div className="brief-ear">
+          <div className="brief-ear__label">{greeting()}</div>
+          <div className="brief-ear__text">Morning edition</div>
         </div>
-        {w && (
-          <div className="brief-weather">
-            <WeatherIcon kind={w.kind} night={w.night} size={64} />
-            <div>
-              <div className="brief-weather__temp">{w.temp}°</div>
-              <div className="brief-weather__cond">{w.condition}</div>
-              <div className="brief-weather__range">High {w.high}° · Low {w.low}°</div>
-            </div>
-          </div>
-        )}
+        <div className="brief-title">{title || DEFAULT_TITLE}</div>
+        <div className="brief-ear brief-ear--weather">
+          {w ? (
+            <>
+              <WeatherIcon kind={w.kind} night={w.night} size={44} />
+              <div>
+                <div className="brief-ear__temp">{w.temp}°</div>
+                <div className="brief-ear__text">{w.condition}</div>
+                <div className="brief-ear__text">High {w.high}° · Low {w.low}°</div>
+              </div>
+            </>
+          ) : (
+            <div className="brief-ear__text">Forecast unavailable</div>
+          )}
+        </div>
       </header>
+      <div className="brief-dateline">{dateLabel}</div>
 
-      <div className="brief-grid">
-        <section className="brief-card brief-card--schedule">
-          <h2 className="brief-card__title">Today's schedule</h2>
+      <div className="brief-lead">
+        <h1 className="brief-headline">{headline}</h1>
+        <p className="brief-deck">{deck}</p>
+      </div>
+
+      <div className="brief-cols">
+        <section className="brief-col brief-col--schedule">
+          <h2 className="brief-kicker">Today's schedule</h2>
           {shownEvents.length === 0 ? (
             <p className="brief-empty">Nothing on the calendar today</p>
           ) : (
@@ -112,13 +142,13 @@ export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
                   <span className="brief-event__title">{e.title}</span>
                 </li>
               ))}
-              {moreEvents > 0 && <li className="brief-more">+{moreEvents} more</li>}
+              {moreEvents > 0 && <li className="brief-more">+{moreEvents} more on the calendar</li>}
             </ul>
           )}
         </section>
 
-        <section className="brief-card">
-          <h2 className="brief-card__title">Meals</h2>
+        <section className="brief-col">
+          <h2 className="brief-kicker">On the menu</h2>
           <ul className="brief-list">
             {MEAL_TYPES.map(type => {
               const meal = todayMeals[type.toLowerCase()]
@@ -134,19 +164,19 @@ export default function DailyBrief({ events = [], onClose, autoCloseMs }) {
           </ul>
         </section>
 
-        <section className="brief-card">
-          <h2 className="brief-card__title">Chores</h2>
+        <section className="brief-col">
+          <h2 className="brief-kicker">Chores report</h2>
           {familyMembers.map(m => {
             const open = (tasks[m.id] || []).filter(t => !t.done)
             return (
               <div key={m.id} className="brief-chores">
                 <div className="brief-chores__who">
-                  <span className="brief-event__dot" style={{ background: m.color }} />
                   {m.name}
+                  <span className="brief-chores__count">
+                    {open.length === 0 ? 'all done' : `${open.length} to do`}
+                  </span>
                 </div>
-                {open.length === 0 ? (
-                  <p className="brief-empty brief-empty--small">All done</p>
-                ) : (
+                {open.length > 0 && (
                   <ul className="brief-list brief-list--tight">
                     {open.slice(0, MAX_CHORES).map(t => (
                       <li key={t.id} className="brief-chore">{t.task}</li>

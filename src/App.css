@@ -5658,18 +5658,26 @@ button:where(.media-dock__item) { background: none; }
 }
 
 /* ── Daily Brief ─────────────────────────────── */
-/* Full-screen morning summary. Always dark so it reads from across the room
-   in either theme; sits above the slideshow (200) and below toasts/modals. */
+/* Full-screen morning summary laid out like a newspaper front page: masthead
+   with ears, dateline between rules, a lead headline, then ruled columns.
+   Newsprint in both themes so it reads from across the room. Sits above the
+   slideshow (200) and below toasts/modals. */
 .brief {
+  --paper: #F4EFE3;
+  --ink:   #16181B;
+  --ink-2: #4A4E55;
+  --ink-3: #6B6F76;
+  --brief-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --brief-body:  Georgia, 'Times New Roman', serif;
   position: fixed;
   inset: 0;
   z-index: 300;
   display: flex;
   flex-direction: column;
-  gap: 2.5vh;
-  padding: 4vh 4vw 3vh;
-  background: var(--navy);
-  color: #E8EDF3;
+  padding: 3vh 4vw 2.5vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--brief-body);
   cursor: pointer;
   overflow: hidden;
   animation: brief-in 0.5s ease;
@@ -5677,55 +5685,97 @@ button:where(.media-dock__item) { background: none; }
 @keyframes brief-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .brief { animation: none; } }
 
-.brief-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+.brief-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
   gap: 32px;
+  padding-bottom: 1.2vh;
 }
-.brief-greeting {
-  font-size: 3.6rem;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  line-height: 1.05;
+.brief-title {
+  font-family: var(--brief-serif);
+  font-weight: 900;
+  font-size: 5rem;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }
-.brief-date {
-  font-size: 1.7rem;
-  color: #AAB6C3;
-  margin-top: 6px;
+.brief-ear {
+  justify-self: start;
+  border: 1.5px solid var(--ink);
+  padding: 10px 16px;
+  min-width: 12em;
 }
-.brief-weather {
+.brief-ear--weather {
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 18px;
-  color: #E8EDF3;
+  gap: 14px;
 }
-.brief-weather__temp { font-size: 3.2rem; font-weight: 700; line-height: 1; }
-.brief-weather__cond { font-size: 1.3rem; margin-top: 4px; }
-.brief-weather__range { font-size: 1.1rem; color: #AAB6C3; }
+.brief-ear__label { font-family: var(--brief-serif); font-weight: 700; font-size: 1.35rem; }
+.brief-ear__text { font-size: 1.05rem; color: var(--ink-2); }
+.brief-ear__temp { font-family: var(--brief-serif); font-weight: 700; font-size: 2.2rem; line-height: 1; }
 
-.brief-grid {
+.brief-dateline {
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 8px 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.brief-lead {
+  text-align: center;
+  padding: 2.4vh 0 2vh;
+  border-bottom: 1px solid var(--ink);
+}
+.brief-headline {
+  margin: 0;
+  font-family: var(--brief-serif);
+  font-weight: 900;
+  font-size: 3.6rem;
+  line-height: 1.05;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.brief-deck {
+  margin: 10px 0 0;
+  font-size: 1.4rem;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.brief-cols {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 2vw;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  padding-top: 2vh;
 }
-.brief-card {
-  background: #14222F;
-  border: 1px solid #2A3D50;
-  border-radius: 14px;
-  padding: 24px 26px;
+.brief-col {
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
+  padding: 0 2vw;
 }
-.brief-card__title {
-  margin: 0 0 16px;
-  font-size: 1rem;
+.brief-col:first-child { padding-left: 0; }
+.brief-col:last-child  { padding-right: 0; }
+.brief-col + .brief-col { border-left: 1px solid var(--ink); }
+
+.brief-kicker {
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--brief-serif);
   font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #F0A500;
+  font-size: 1.7rem;
 }
 .brief-list {
   list-style: none;
@@ -5733,54 +5783,75 @@ button:where(.media-dock__item) { background: none; }
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
-.brief-list--tight { gap: 8px; }
+.brief-list--tight { gap: 6px; }
 
 .brief-event {
   display: grid;
-  grid-template-columns: 7.2em 14px 1fr;
+  grid-template-columns: 6.4em 12px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  font-size: 1.45rem;
+  font-size: 1.4rem;
+  padding-bottom: 10px;
+  border-bottom: 1px dotted var(--ink-3);
 }
-.brief-event__time { color: #AAB6C3; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.brief-event__dot {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex: none;
-}
-.brief-event__title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brief-event__time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brief-event__dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.brief-event__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .brief-meal { display: flex; flex-direction: column; gap: 2px; }
-.brief-meal__type { font-size: 0.95rem; color: #8C99A8; text-transform: uppercase; letter-spacing: 1px; }
-.brief-meal__name { font-size: 1.45rem; font-weight: 600; }
-.brief-meal__name--empty { color: #8C99A8; font-weight: 400; font-style: italic; }
+.brief-meal__type {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.brief-meal__name { font-family: var(--brief-serif); font-weight: 700; font-size: 1.6rem; line-height: 1.15; }
+.brief-meal__name--empty { font-family: var(--brief-body); font-weight: 400; font-style: italic; color: var(--ink-3); }
 
 .brief-chores + .brief-chores { margin-top: 18px; }
 .brief-chores__who {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 10px;
-  font-size: 1.2rem;
+  font-family: var(--brief-serif);
   font-weight: 700;
-  margin-bottom: 8px;
+  font-size: 1.4rem;
+  margin-bottom: 6px;
 }
-.brief-chore { font-size: 1.25rem; padding-left: 24px; }
+.brief-chores__count { font-family: var(--brief-body); font-weight: 400; font-style: italic; font-size: 1.05rem; color: var(--ink-2); }
+.brief-chore { font-size: 1.25rem; padding-left: 18px; position: relative; }
+.brief-chore::before { content: '■'; position: absolute; left: 0; font-size: 0.6em; top: 0.45em; }
 
-.brief-empty { margin: 0; font-size: 1.3rem; color: #8C99A8; font-style: italic; }
-.brief-empty--small { font-size: 1.1rem; padding-left: 24px; }
-.brief-more { font-size: 1.1rem; color: #8C99A8; }
+.brief-empty { margin: 0; font-size: 1.3rem; font-style: italic; color: var(--ink-3); }
+.brief-more { font-size: 1.1rem; font-style: italic; color: var(--ink-2); }
 
 .brief-hint {
+  margin-top: 1.2vh;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
   text-align: center;
-  font-size: 0.8rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: rgba(232, 237, 243, 0.45);
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-3);
 }
+
+.settings-brief-title { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.settings-brief-title__label { font-size: 0.85rem; color: var(--text-2); }
+.settings-brief-title__input {
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.settings-brief-title__input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .settings-brief-now {
   margin-top: 12px;

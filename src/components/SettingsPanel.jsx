@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IconX } from './Icons'
 
 const TEXT_SIZES = [
@@ -29,6 +29,28 @@ const BRIEF_TIMES = [
   { key: '10:00', label: '10 AM' },
   { key: '11:00', label: '11 AM' },
 ]
+
+// Saved on blur or Enter rather than per keystroke: the settings doc syncs to
+// every device, and a half-typed name shouldn't.
+function BriefTitleField({ value, onSave }) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => { setDraft(value) }, [value])
+  const save = () => { const v = draft.trim(); if (v !== value) onSave(v) }
+  return (
+    <label className="settings-brief-title">
+      <span className="settings-brief-title__label">Newspaper name</span>
+      <input
+        className="settings-brief-title__input"
+        value={draft}
+        placeholder="The NooK Daily"
+        maxLength={40}
+        onChange={e => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      />
+    </label>
+  )
+}
 
 const PREVIEW_SIZES = { small: '0.72rem', default: '0.85rem', large: '0.95rem', xl: '1.05rem' }
 
@@ -145,6 +167,7 @@ export default function SettingsPanel({ open, onClose, settings, onUpdate, onSho
                 Off
               </button>
             </div>
+            <BriefTitleField value={settings.briefTitle || ''} onSave={v => onUpdate('briefTitle', v)} />
             {onShowBrief && (
               <button className="settings-brief-now" onClick={onShowBrief}>Show today's brief now</button>
             )}

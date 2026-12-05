@@ -10,6 +10,7 @@ const DEFAULTS = {
   accent:    'blue',    // 'blue' | 'amber' | 'green' | 'slate'
   briefEnabled: true,   // daily brief overlay
   briefTime:    '10:00', // local HH:MM it appears
+  briefTitle:   '',      // masthead name; empty means the default
 }
 
 const TEXT_PX = { small: 14, default: 16, large: 18, xl: 20 }

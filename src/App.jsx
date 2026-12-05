@@ -261,7 +261,7 @@ function SignedInApp({ user, logOut, dark, toggleDark }) {
     <div className="app">
       <h1 className="sr-only">NooK Family Display</h1>
       {isIdle && <PhotoSlideshow />}
-      {brief.open && <DailyBrief events={events} onClose={brief.close} autoCloseMs={BRIEF_MS} />}
+      {brief.open && <DailyBrief events={events} title={settings.briefTitle} onClose={brief.close} autoCloseMs={BRIEF_MS} />}
       <ToastNotifications toasts={toasts} dismiss={dismiss} />
 
       <header className="app-header">
